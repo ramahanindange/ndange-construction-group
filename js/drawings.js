@@ -1,5 +1,6 @@
-// Line drawings and small generated graphics: section details, skyline, blueprint crane, bridge.
-import { $, clamp, lerp, smooth, smoother, seg } from './lib.js?v=f6d60ab';
+// Section drawings, small generated graphics and the moving parts of the services pictures.
+import { $, clamp, lerp, smooth } from './lib.js?v=0d34312';
+import { STEEL, CIVIL } from './moves.js?v=0d34312';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);
@@ -20,22 +21,25 @@ export function drawings() {
   let sw = ''; for (let i = 0; i < 80; i++) sw += `L${i * 15 + 7.5} 0L${i * 15 + 15} 12`; node('path', { d: 'M0 12' + sw + 'V13H0Z' }, $('.saw'));
   steelSetup(); bridgeSetup();
 }
-/* blueprint crane lowering a beam onto a frame */
-let ST = null;
+/* two photographs with moving parts: the beam on its hook, the rising deck segment and the lorry on the bridge. All sizes are pixels of the 2600 x 1210 picture. */
+const W = 2600, H = 1210;
 function steelSetup() {
-  const g = $('.bp .tower'), h = $('.bp .hang'), lat = (x0, y0, x1, y1, w, n, vert) => { let d = vert ? `M${x0} ${y0}V${y1}M${x0 + w} ${y0}V${y1}` : `M${x0} ${y0}H${x1}M${x0} ${y0 + w}H${x1}`; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n; d += vert ? `M${x0 + (i % 2 ? w : 0)} ${lerp(y0, y1, a)}L${x0 + (i % 2 ? 0 : w)} ${lerp(y0, y1, b)}M${x0} ${lerp(y0, y1, b)}H${x0 + w}` : `M${lerp(x0, x1, a)} ${y0 + (i % 2 ? 0 : w)}L${lerp(x0, x1, b)} ${y0 + (i % 2 ? w : 0)}`; } return d; };
-  const L = []; const add = (d, c, p = g) => { const e = path(d, p, c); L.push(e); return e; };
-  add(lat(150, 150, 150, 900, 44, 17, true)); add(lat(190, 118, 860, 118, 32, 24, false)); add('M20 122H150M20 146H150M150 118H194V150H150Z'); node('rect', { x: 18, y: 108, width: 44, height: 62, class: 's' }, g); add('M156 118L172 34L188 118M160 96H184M164 74H180M168 54H176'); add('M172 36L40 118M172 36L470 118M172 36L740 118', 'w');
-  add('M330 900V560M334 900V560M330 560H806M330 572H806M802 900V560M806 900V560M330 730H806M330 742H806M566 900V572M570 900V572', 'w'); L.forEach(e => { e.style.strokeDasharray = 1; });
-  const b = node('g', {}, h); node('path', { d: 'M430 0H706V12H430ZM430 44H706V56H430ZM430 12V44M706 12V44M476 12V44M660 12V44' }, b); node('path', { d: 'M568 -86L450 0M568 -86L686 0', class: 'w' }, b); node('path', { d: 'M560 -104H576V-86H560Z' }, b); const dim = node('g', {}, b); node('path', { d: 'M430 84H706M430 76V92M706 76V92', class: 'w' }, dim); text(532, 112, '9,000 mm', dim); const rope = node('path', { d: 'M568 150V200', class: 'w' }, h);
-  ST = { L, b, rope, dim }; drawings.steel = t => { const k = smooth(clamp(t * 1.25)); ST.L.forEach((e, i) => { e.style.strokeDashoffset = 1 - clamp(k * 1.7 - i * .1); }); const y = lerp(268, 502, smoother(clamp((t - .45) / .5))); ST.b.setAttribute('transform', `translate(0 ${y})`); ST.rope.setAttribute('d', `M568 150V${y - 104}`); $('.bp .hang').style.opacity = clamp((t - .3) * 6); ST.dim.style.opacity = 1 - clamp((t - .72) / .12); }; // the measure is read off before the beam lands
+  const g = $('.p2 .beam'), B = STEEL.box; g.style.cssText = `left:${B[0] / W * 100}%;width:${B[2] / W * 100}%`;
+  drawings.steel = t => { const k = 1 - Math.pow(1 - clamp(t), 2.2) * (1 + 1.2 * clamp(t)); g.style.setProperty('--by', (-(1 - k) * STEEL.travel / B[3] * 100).toFixed(3) + '%'); };
+  drawings.steel(0);
 }
-/* bridge: piers rise, deck segments slide in, the lorry crosses */
-const LOR = $('.lorry');
 function bridgeSetup() {
-  const v = $('.br'), P = [], D = []; node('path', { d: 'M0 520Q50 508 100 520T200 520T300 520T400 520T500 520T600 520T700 520T800 520T900 520T1000 520T1100 520T1200 520V640H0Z', class: 'sea' }, v);
-  const piers = [150, 390, 630, 870, 1090]; const back = node('g', {}, v); piers.forEach(x => { const g = node('g', {}, back); node('path', { d: `M${x - 22} 640V300L${x - 44} 262H${x + 44}L${x + 22} 300V640Z`, class: 'f' }, g); node('path', { d: `M${x} 300V640`, }, g); P.push(g); });
-  const deck = node('g', {}, v); for (let i = 0; i < 12; i++) { const g = node('g', {}, deck), x = i * 104 - 24; node('path', { d: `M${x} 222H${x + 104}V240L${x + 88} 262H${x + 16}L${x} 240Z`, class: 'f' }, g); node('path', { d: `M${x} 222V196M${x + 52} 222V196M${x} 196H${x + 104}M${x + 16} 240H${x + 88}` }, g); if (i === 6) node('rect', { x: x + 30, y: 229, width: 44, height: 7, class: 'o' }, g); D.push(g); }
-  drawings.bridge = (t, l, S) => { P.forEach((g, i) => g.setAttribute('transform', `translate(0 ${(1 - smoother(clamp(t * 2.2 - i * .16))) * 420})`)); D.forEach((g, i) => { const k = smoother(clamp((t - .34) * 2.6 - i * .085)); g.setAttribute('transform', `translate(${(1 - k) * -160} ${(1 - k) * -330}) rotate(${(1 - k) * -9} ${i * 104} 222)`); g.style.opacity = clamp(k * 3); });
-    const b = v.getBoundingClientRect(), P0 = v.parentNode.getBoundingClientRect(), y = P0.bottom - (b.top + (222 - 150) * b.height / 420); const st = LOR.style; st.setProperty('--ly', (-y + 1).toFixed(1) + 'px'); st.setProperty('--lx', lerp(-S.vw * .42, S.vw * .52, smooth(l)).toFixed(1) + 'px'); };
+  const c = $('.p3 .mv'), g = c.getContext('2d'), I = {}, ox = 448, oy = 492; let last = '', at = [0, 0];
+  const need = ['cable', 'load', 'lorry'];
+  drawings.fetch = base => need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=0d34312'; });
+  function draw(h, u) {
+    at = [h, u]; const key = h.toFixed(4) + '|' + u.toFixed(4); if (key === last || !need.every(n => I[n])) return; last = key;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.translate(-ox, -oy);
+    const T = CIVIL.truck, q = u * (T.length - 1), i = Math.min(T.length - 2, Math.floor(q)), f = q - i, k = Math.round(q), t = T[k];
+    if (u > .002) { const x = lerp(T[i][6], T[i + 1][6], f), y = lerp(T[i][7], T[i + 1][7], f), z = t[8] / lerp(T[i][8], T[i + 1][8], f); g.save(); g.globalAlpha = clamp(u * 24); g.translate(x, y); g.scale(z, z); g.drawImage(I.lorry, t[0], t[1], t[4], t[5], t[2] - t[6], t[3] - t[7], t[4], t[5]); g.restore(); }
+    const L = CIVIL.load, n = L.length - 1, m = Math.round(h * n), l = L[m], y0 = L[0][4], y1 = L[n][4], dy = lerp(y0, y1, h) - l[4], C = CIVIL.cable, [cw, ch] = CIVIL.cell;
+    for (const [bx, b0, b1] of CIVIL.bundle) { const yb = lerp(b0, b1, h); if (yb <= C[1]) continue; g.save(); g.beginPath(); g.rect(bx - 16, C[1], 32, yb - C[1]); g.clip(); g.drawImage(I.cable, C[0], C[1]); g.restore(); }
+    g.drawImage(I.load, (m % 3) * cw, Math.floor(m / 3) * ch, l[2], l[3], l[0], l[1] + dy, l[2], l[3]);
+  }
+  drawings.bridge = (t, l) => { const k = clamp(t); draw(.03 + .97 * (k * k * (3 - 2 * k)), smooth(clamp(l))); };
 }
