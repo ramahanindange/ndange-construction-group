@@ -1,9 +1,9 @@
 import * as T from '../vendor/three.bundle.js';
-import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, squarish, compact } from './lib.js?v=0ed4373';
-import { createAct1, A1 } from './act1.js?v=0ed4373';
-import { createTower, A2 } from './tower.js?v=0ed4373';
-import { createCinema, Sequence } from './cinema.js?v=0ed4373';
-import { drawings } from './drawings.js?v=0ed4373';
+import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, squarish, compact } from './lib.js?v=f6d60ab';
+import { createAct1, A1 } from './act1.js?v=f6d60ab';
+import { createTower, A2 } from './tower.js?v=f6d60ab';
+import { createCinema, Sequence } from './cinema.js?v=f6d60ab';
+import { drawings } from './drawings.js?v=f6d60ab';
 
 const root = document.documentElement, base = './', FRAMES = 40, FLAT = 7;
 const FILM = 29.1;                                     // length of the film, in screens of scroll
@@ -39,10 +39,10 @@ const loadTex = (url, o = {}) => new Promise(ok => texLoader.load(base + url, t 
 async function background() {
   const sfx = small ? '_s' : '';
   const L = { t0d: 't0_day', t0k: 't0_dusk', t1d: 't1_day', t1k: 't1_dusk', t2k: 't2_dusk', t3b: 't3_blue' };
-  for (const [k, n] of [['Day', 'day'], ['Dusk', 'dusk'], ['Blue', 'blue']]) { const t = await loadTex('media/site/sky_' + n + sfx + '.webp?v=0ed4373'); if (t) { tower.setSky(k, t); renderer.initTexture(t); S.dirty = true; } }
-  for (const [k, n] of Object.entries(L)) { const t = await loadTex('media/site/' + n + sfx + '.webp?v=0ed4373', { pre: true, mip: true }); if (t) { tower.setLayer(k, t); renderer.initTexture(t); S.dirty = true; } }
+  for (const [k, n] of [['Day', 'day'], ['Dusk', 'dusk'], ['Blue', 'blue']]) { const t = await loadTex('media/site/sky_' + n + sfx + '.webp?v=f6d60ab'); if (t) { tower.setSky(k, t); renderer.initTexture(t); S.dirty = true; } }
+  for (const [k, n] of Object.entries(L)) { const t = await loadTex('media/site/' + n + sfx + '.webp?v=f6d60ab', { pre: true, mip: true }); if (t) { tower.setLayer(k, t); renderer.initTexture(t); S.dirty = true; } }
   const s = seq.load(() => { S.dirty = true; });
-  for (let i = 0; i <= FIT.length; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp?v=0ed4373'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
+  for (let i = 0; i <= FIT.length; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp?v=f6d60ab'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
   await s; kit();
 }
 async function boot() {
@@ -54,7 +54,7 @@ async function boot() {
     await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('400 17px Lato')]), new Promise(r => setTimeout(r, 2500))]); prog.v = .25;
     act1 = await createAct1(renderer, base, v => { prog.v = .25 + v * .55; note.textContent = v > .8 ? 'Attaching the slings' : 'Loading the crane'; });
     tower = createTower(renderer, act1.parts); cinema = createCinema(renderer);
-    seq = new Sequence(renderer, Array.from({ length: FRAMES }, (_, i) => base + 'media/push/' + String(i).padStart(3, '0') + (small ? '_s' : '') + '.webp?v=0ed4373'), small ? 6 : 9);
+    seq = new Sequence(renderer, Array.from({ length: FRAMES }, (_, i) => base + 'media/push/' + String(i).padStart(3, '0') + (small ? '_s' : '') + '.webp?v=f6d60ab'), small ? 6 : 9);
     seq.wake = () => { S.dirty = true; }; // a picture that finishes decoding late still gets drawn
     size(); act1.update(0, 0, .016, S.vw, S.vh, null); act1.render(); note.textContent = 'Ready to lift'; prog.v = 1; S.ready = true; S.dirty = true;
     background();
@@ -146,7 +146,7 @@ function film(p, dt) {
 const sections = [];
 const pinned = (id, fn) => { const e = $(id); sections.push({ e, top: 0, h: 0, measure() { const r = e.getBoundingClientRect(); this.top = r.top + scrollY; this.h = r.height; }, run(y, dt) { const a = (y - this.top) / S.vh, len = this.h / S.vh - 1; if (a > -1.2 && a < len + 1.2) fn(a, len, dt); } }); };
 const loaderShots = [], ldc = $('#ldc').getContext('2d'); let ldLast = -1;
-async function kit() { for (let i = 0; i < 14; i++) { const im = new Image(); im.decoding = 'async'; im.src = base + 'media/kit/ld/' + String(i).padStart(2, '0') + '.webp?v=0ed4373'; im.onload = () => { loaderShots[i] = im; ldLast = -1; }; } }
+async function kit() { for (let i = 0; i < 14; i++) { const im = new Image(); im.decoding = 'async'; im.src = base + 'media/kit/ld/' + String(i).padStart(2, '0') + '.webp?v=f6d60ab'; im.onload = () => { loaderShots[i] = im; ldLast = -1; }; } }
 const LD = { wf: [.59104, .71894], wr: [.27786, .71894] };
 function drawLoader(f) { const k = clamp(Math.round(f), 0, 13); let i = k; while (i >= 0 && !loaderShots[i]) i--; if (i < 0) return; if (i === ldLast) return; ldLast = i; ldc.clearRect(0, 0, 1600, 860); ldc.drawImage(loaderShots[i], 0, 0, 1600, 860); }
 const rig = $('.rig'), wh = $$('.whl'), plantPin = $('#plant .pin'), scene = $('.scene'), line2 = $('.scene .disp span + span');
@@ -169,7 +169,8 @@ pinned('#numbers', a => { numbers.style.setProperty('--py', clamp(38 + a * 26, 0
 const row = $('.row'), servicesE = $('#services'), contactE = $('#contact'), hookbar = $('#hookbar');
 pinned('#services', (a, len) => {
   const n = 3, t = clamp(a / len) * n * 1.0, hold = q => { const i = Math.floor(q), f = q - i; return i + smoother(clamp((f - .34) / .60)); }, x = Math.min(n, hold(Math.min(t * 1.09, n))); S.panel = x;
-  row.style.transform = `translate3d(${(-x * S.vw).toFixed(1)}px,0,0)`; const st = servicesE.style; st.setProperty('--im', (-11 + 11 * clamp(1 - a * .6)).toFixed(2) + '%'); st.setProperty('--ix', (-10 * clamp(3 - x)).toFixed(2) + '%');
+  row.style.transform = `translate3d(${(-x * 25).toFixed(4)}%,0,0)`; // a quarter of the row is exactly one panel, whatever the screen scaling
+  const st = servicesE.style; st.setProperty('--im', (-11 + 11 * clamp(1 - a * .6)).toFixed(2) + '%'); st.setProperty('--ix', (-10 * clamp(3 - x)).toFixed(2) + '%');
   drawings.steel && drawings.steel(clamp((x - .28) / .72 + clamp(x - 1) * .8)); drawings.bridge && drawings.bridge(clamp((x - 1.15) / .85), clamp((a / len * 1.09 * 3 - 1.86) / .86), S);
 });
 const steady = reduced || matchMedia('(pointer: coarse)').matches;

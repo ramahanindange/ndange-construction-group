@@ -1,6 +1,6 @@
 // Act two: the tower. Six renders of one street are composited live, so floors, facade and lights follow the scroll.
 import * as T from '../vendor/three.bundle.js';
-import { clamp, lerp, smooth, smoother, seg, track, linear, squarish } from './lib.js?v=0ed4373';
+import { clamp, lerp, smooth, smoother, seg, track, linear, squarish } from './lib.js?v=f6d60ab';
 
 export const A2 = { arrive: 12.3, build: [13.45, 16.4], clad: [16.55, 18.15], lights: [18.0, 18.9], pick: [18.75, 20.35], push: [20.35, 23.5] };
 // Where things sit in the renders (fractions of the frame, from the 3D scene).
