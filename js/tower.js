@@ -1,6 +1,6 @@
 // Act two: the tower. Six renders of one street are composited live, so floors, facade and lights follow the scroll.
 import * as T from '../vendor/three.bundle.js';
-import { clamp, lerp, smooth, smoother, seg, track, linear } from './lib.js';
+import { clamp, lerp, smooth, smoother, seg, track, linear, squarish } from './lib.js';
 
 export const A2 = { arrive: 12.3, build: [13.45, 16.4], clad: [16.55, 18.15], lights: [18.0, 18.9], pick: [18.75, 20.35], push: [20.35, 23.5] };
 // Where things sit in the renders (fractions of the frame, from the 3D scene).
@@ -55,7 +55,7 @@ export function createTower(renderer, parts) {
   }
   const R = { x: 0, y: 0, w: 1, h: 1 };
   function rect(vw, vh, zoom) {
-    const hc = Math.max(vh, vw * 9 / 16), hf = .84 * vw / (G.x1 - G.x0) * 9 / 16; let h = Math.min(hc, Math.max(hf, vh * .56), vw / vh < 1.25 ? vh * .80 : 1e9);
+    const hc = Math.max(vh, vw * 9 / 16), hf = .84 * vw / (G.x1 - G.x0) * 9 / 16; let h = Math.min(hc, Math.max(hf, vh * .56), squarish.matches ? vh * .80 : 1e9);
     h = lerp(h, hc, zoom || 0); const w = h * 16 / 9; R.w = w; R.h = h; R.x = vw / 2 - w * .5014; R.x = w >= vw - 1 ? clamp(R.x, vw - w, 0) : R.x; const free = vh - h;
     R.y = free >= 0 ? free : free * .42; return R;
   }

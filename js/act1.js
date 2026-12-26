@@ -1,6 +1,6 @@
 // Act one, drawn live: crane, container, truck, road and the drive through the container.
 import * as T from '../vendor/three.bundle.js';
-import { clamp, lerp, smooth, smoother, seg, track, linear, easeOut, easeIn } from './lib.js';
+import { clamp, lerp, smooth, smoother, seg, track, linear, easeOut, easeIn, squarish } from './lib.js';
 
 const DECK = 1.25;          // height of the truck's deck
 const RING = 23.0;          // height of the crane's slewing ring
@@ -168,7 +168,7 @@ export async function createAct1(renderer, base, onProgress) {
   let sway = 0, swayV = 0, lastP = 0;
 
   function update(p, time, dt, vw, vh, pointer) {
-    const asp = vw / vh, tall = asp < .8, mid = asp < 1.25;
+    const asp = vw / vh, tall = asp < .8, mid = squarish.matches;
     const wide = mid ? 1 : Math.max(1, 1.74 / asp), d0 = 21.5 * wide, cz = mid ? 11.5 : ND * 2.591 * (d0 + 7) / (d0 - 3) + 2.0; if (Math.abs(cz - craneZ) > .01) { craneZ = cz; crane.position.z = cz; top.rotation.y = Math.atan2(cz, -CX); N.Trolley.position.x = Math.hypot(CX, cz); } // on narrow screens the mast stands clear of the logo
     // --- load path
     const low = smoother(seg(p, ...X.lower)), hAir = lerp(HANG, DECK + 1.6, low), set = smooth(seg(p, X.lower[1] - .15, X.land));

@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.bundle.js';
-import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, track } from './lib.js';
+import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, track, squarish, compact } from './lib.js';
 import { createAct1, A1 } from './act1.js';
 import { createTower, A2 } from './tower.js';
 import { createCinema, Sequence } from './cinema.js';
@@ -30,7 +30,7 @@ function size() {
   el.film.style.height = Math.round(FILM * S.unit + S.vh) + 'px'; $('#plant').style.marginTop = -S.vh + 'px';
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((small ? 2.1e6 : 4.2e6) / (S.vw * S.vh))) * S.q;
   if (renderer) { renderer.setPixelRatio(dpr); renderer.setSize(S.vw, S.vh, false); }
-  S.stack = S.vw / S.vh < 1.25; S.rigW = $('.rig').offsetWidth; S.railX = small || S.stack ? S.vw : $('.st-r').offsetLeft; const lead = $('.scene .lead'); S.bt = (lead.offsetTop + lead.offsetHeight + 18) / S.vh * 100; S.trackW = el.track.scrollWidth; const t0 = el.track.getBoundingClientRect().left, off = n => n.getBoundingClientRect().left - t0; S.off = { bars: off(parts.bars), way: off($('.way')), counts: $$('[data-count]', el.track).map(n => ({ n, to: +n.dataset.count, x: off(n), t: -1 })) }; S.dirty = true; sections.forEach(s => s.measure()); S.maxY = document.documentElement.scrollHeight - innerHeight;
+  S.stack = squarish.matches; S.rigW = $('.rig').offsetWidth; S.railX = small || S.stack ? S.vw : $('.st-r').offsetLeft; const lead = $('.scene .lead'); S.bt = (lead.offsetTop + lead.offsetHeight + 18) / S.vh * 100; S.trackW = el.track.scrollWidth; const t0 = el.track.getBoundingClientRect().left, off = n => n.getBoundingClientRect().left - t0; S.off = { bars: off(parts.bars), way: off($('.way')), counts: $$('[data-count]', el.track).map(n => ({ n, to: +n.dataset.count, x: off(n), t: -1 })) }; S.dirty = true; sections.forEach(s => s.measure()); S.maxY = document.documentElement.scrollHeight - innerHeight;
 }
 S.q = 1;
 
@@ -182,7 +182,7 @@ pinned('#contact', (a, len, dt) => { const k = easeOut(seg(a, -.75, .0)); contac
 let tone = '';
 function setTone() {
   const y = S.y + 40, f = S.p; let t = 'light'; const g = id => { const s = sections.find(q => q.e.id === id); return s ? s.top : 1e9; };
-  if (y >= g('contact')) t = 'orange'; else if (y >= g('services')) t = S.panel > .55 && S.panel < 1.55 || S.panel > 2.55 ? 'dark' : S.panel <= .55 ? 'orange' : 'light'; else if (y >= g('numbers')) t = 'dark'; else if (y >= g('plant') + S.vh * (S.vw > 1080 ? 1.22 : .98)) t = 'light'; else if (y >= g('plant') + S.vh * .25) t = 'orange'; else if (S.flat ? S.y > S.vh * .96 : f > A1.enter[0] + .22) t = 'dark';
+  if (y >= g('contact')) t = 'orange'; else if (y >= g('services')) t = S.panel > .55 && S.panel < 1.55 || S.panel > 2.55 ? 'dark' : S.panel <= .55 ? 'orange' : 'light'; else if (y >= g('numbers')) t = 'dark'; else if (y >= g('plant') + S.vh * (compact.matches ? .98 : 1.22)) t = 'light'; else if (y >= g('plant') + S.vh * .25) t = 'orange'; else if (S.flat ? S.y > S.vh * .96 : f > A1.enter[0] + .22) t = 'dark';
   if (t !== tone) { tone = t; root.dataset.tone = t; }
   const h = S.flat ? S.y < S.vh * .6 : f < .62, g2 = S.flat ? !h : f > 1.7; if (h !== S.hero) { S.hero = h; root.classList.toggle('hero', h); } if (g2 !== S.past) { S.past = g2; root.classList.toggle('past', g2); }
 }

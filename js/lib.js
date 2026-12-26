@@ -26,3 +26,6 @@ export function track(stops, ease = smooth) {
 }
 export const linear = t => clamp(t);
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The style sheet counts the scrollbar in the window's width and clientWidth does not. So that both always
+// choose the same layout, the scripts ask the same question as the style sheet. `.matches` keeps itself up to date.
+export const squarish = matchMedia('(max-aspect-ratio: 5/4)'), compact = matchMedia('(max-width: 1080px)');
