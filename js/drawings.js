@@ -1,17 +1,14 @@
 // Section drawings, small generated graphics and the moving parts of the services pictures.
-import { $, clamp, lerp, smooth } from './lib.js?v=0d34312';
-import { STEEL, CIVIL } from './moves.js?v=0d34312';
+import { $, clamp, lerp, smooth } from './lib.js?v=e7ce083';
+import { STEEL, CIVIL } from './moves.js?v=e7ce083';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);
 const text = (x, y, s, p, a = {}) => { const n = node('text', { x, y, ...a }, p); n.textContent = s; return n; };
 
 export function drawings() {
-  /* pole ceiling and steel beam */
-  const d1 = $('.d1'), d2 = $('.d2');
-  path('M8 40H292V78H8Z', d1); path('M8 52H292', d1); for (let i = 0; i < 7; i++) { const x = 28 + i * 41; node('circle', { cx: x, cy: 97, r: 19, pathLength: 1 }, d1); node('circle', { cx: x + 1, cy: 96, r: 11, pathLength: 1 }, d1); node('circle', { cx: x + 2, cy: 95, r: 4, pathLength: 1, class: 'o' }, d1); }
-  path('M0 124H300V136H0ZM22 136V232M278 136V232', d1); path('M69 150V166M110 150V166M69 158H110', d1, 'o'); text(66, 184, '300', d1); path('M8 22H292M8 16V28M292 16V28', d1, 'o');
-  path('M420 34H560V48H504Q498 48 498 54V196Q498 202 504 202H560V216H420V202H476Q482 202 482 196V54Q482 48 476 48H420Z', d2); path('M590 34V216M584 34H596M584 216H596', d2, 'o'); text(600, 130, '453', d2); path('M420 236H560M420 230V242M560 230V242', d2, 'o'); text(476, 230, '190', d2); path('M482 118H440M498 118H520', d2, 'o'); text(446, 112, '8.5', d2);
+  /* measurements on the two cut pieces, in the picture's own perspective */
+  const dm = $('.dm'); path('M176.5 45.0L176.6 35.1L231.3 37.9L231.2 47.8', dm, 'o'); text(203.9, 28.5, '300', dm, { 'text-anchor': 'middle' }); path('M457.6 12.1L447.6 14.1L448.8 139.1L458.9 137.4', dm, 'o'); text(438.6, 82.6, '453', dm, { 'text-anchor': 'end' });
   /* marquee */
   const mk = '<svg aria-hidden="true"><use href="#mark"/></svg>'; $('.marquee div').innerHTML = ['Steel frames', '<s>Concrete</s>', 'Civil works', '<s>Fit-out</s>'].join(mk) + mk;
   $('.hero-word em').innerHTML = [...'Construction Group'].map(c => c === ' ' ? '<s>&nbsp;</s>' : `<s>${c}</s>`).join('');
@@ -29,9 +26,9 @@ function steelSetup() {
   drawings.steel(0);
 }
 function bridgeSetup() {
-  const c = $('.p3 .mv'), g = c.getContext('2d'), I = {}, ox = 448, oy = 492; let last = '', at = [0, 0];
+  const c = $('.p3 .mv'), g = c.getContext('2d'), I = {}, ox = 448, oy = 492; let last = '', at = [0, 0], asked = false;
   const need = ['cable', 'load', 'lorry'];
-  drawings.fetch = base => need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=0d34312'; });
+  drawings.fetch = base => { if (asked) return; asked = true; need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=e7ce083'; }); };
   function draw(h, u) {
     at = [h, u]; const key = h.toFixed(4) + '|' + u.toFixed(4); if (key === last || !need.every(n => I[n])) return; last = key;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.translate(-ox, -oy);
