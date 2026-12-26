@@ -6,7 +6,7 @@ const DECK = 1.25;          // height of the truck's deck
 const RING = 23.0;          // height of the crane's slewing ring
 const HANG = 15.2;          // container height when the page opens
 const XS = 3.968, XD = -1.083, RW = .5717; // front and rear axles, wheel radius
-const ND = 2.226, NGE = 3.094; // reach of the letters left and right of the container, in container heights
+const ND = 1.93, NGE = 2.57; // reach of the letters left and right of the container, in container heights
 
 // Film positions (in screen heights of scroll) used by this act.
 export const A1 = { lower: [0.15, 2.25], land: 2.35, side: [2.75, 3.65], drive: [3.65, 9.1], rear: [9.1, 10.35], doors: [10.35, 11.25], enter: [10.95, 12.0], open: [12.05, 12.75], exit: [12.35, 13.35] };
@@ -150,15 +150,6 @@ export async function createAct1(renderer, base, onProgress) {
   // Glow that blows out the view when the far doors open
   const glow = new T.Mesh(new T.PlaneGeometry(2.42, 2.4), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); glow.position.set(4.35, DECK + 1.3, 0); glow.scale.set(1.7, 1.7, 1); glow.rotation.y = -Math.PI / 2; world.add(glow);
 
-  // The crew waiting where the truck stops: each is a cut-out that keeps facing the camera, with a soft shadow at the feet.
-  const crew = new T.Group(); crew.visible = false; world.add(crew);
-  const blot = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(.45, 'rgba(0,0,0,.42)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new T.CanvasTexture(c); })();
-  const figure = (name, x, z, tx, tz, flip) => { // place on wide screens, place on tall screens
-    const m = new T.Mesh(new T.PlaneGeometry(1.302, 2.1), new T.MeshBasicMaterial({ transparent: true, opacity: 0, alphaTest: .02, toneMapped: false, side: T.DoubleSide })), s = new T.Mesh(new T.PlaneGeometry(1.25, .85), new T.MeshBasicMaterial({ map: blot, transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-    m.position.y = .975; if (flip) m.scale.x = -1; s.rotation.x = -Math.PI / 2; s.position.y = .012; s.renderOrder = 1; m.renderOrder = 2; const g = new T.Group(); g.add(s, m); g.userData = { x, z, tx, tz, m, s }; crew.add(g);
-    tl.load(base + 'media/kit/crew_' + name + '.webp', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; m.material.map = t; m.material.needsUpdate = true; m.userData.ok = true; });
-  };
-  figure('back1', -4.9, -2.62, -5.9, -1.18); figure('neema', -4.1, -3.55, -3.7, -2.05); figure('back2', -4.7, 2.72, -4.3, 1.95); figure('walk', -3.2, 3.75, -1.0, 2.6);
   const cam = new T.PerspectiveCamera(30, 1, .05, 900);
   const X = A1;
   // Camera as azimuth (0 = in front of the truck, 90 = its side, 180 = behind), distance, target and height.
@@ -169,7 +160,7 @@ export async function createAct1(renderer, base, onProgress) {
 
   function update(p, time, dt, vw, vh, pointer) {
     const asp = vw / vh, tall = asp < .8, mid = squarish.matches;
-    const wide = mid ? 1 : Math.max(1, 1.74 / asp), d0 = 21.5 * wide, cz = mid ? 11.5 : ND * 2.591 * (d0 + 7) / (d0 - 3) + 2.0; if (Math.abs(cz - craneZ) > .01) { craneZ = cz; crane.position.z = cz; top.rotation.y = Math.atan2(cz, -CX); N.Trolley.position.x = Math.hypot(CX, cz); } // on narrow screens the mast stands clear of the logo
+    const wide = mid ? 1 : Math.max(1, 1.56 / asp), d0 = 21.5 * wide, cz = mid ? 11.5 : ND * 2.591 * (d0 + 7) / (d0 - 3) + 2.0; if (Math.abs(cz - craneZ) > .01) { craneZ = cz; crane.position.z = cz; top.rotation.y = Math.atan2(cz, -CX); N.Trolley.position.x = Math.hypot(CX, cz); } // on narrow screens the mast stands clear of the logo
     // --- load path
     const low = smoother(seg(p, ...X.lower)), hAir = lerp(HANG, DECK + 1.6, low), set = smooth(seg(p, X.lower[1] - .15, X.land));
     const bh = p >= X.land ? DECK : lerp(hAir, DECK, set);
@@ -213,10 +204,7 @@ export async function createAct1(renderer, base, onProgress) {
     cam.fov = fov; cam.aspect = asp; cam.position.copy(v); cam.up.copy(up); cam.lookAt(tgt); cam.updateProjectionMatrix();
     cam.projectionMatrix.elements[9] = -2 * sh; cam.projectionMatrix.elements[8] = 2 * shx; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); cam.updateMatrixWorld(true);
     roadMat.uniforms.uFade.value = smooth(seg(p, X.rear[0] + .1, X.rear[1] - .3)); ground.visible = p > X.rear[0] && p < X.enter[1];
-    // The crew stands still on the road, so it comes up from ahead while the truck is still rolling.
-    const seen = smooth(seg(az(p), 128, 168)) * (1 - smooth(seg(p, X.enter[0] + .55, X.enter[1] - .15))); crew.visible = seen > .004; ground.scale.z = lerp(1, 1.62, smooth(seg(az(p), 110, 165)));
-    const near = seg(asp, .75, 1.3); // the narrower the screen, the closer they stand to the truck
-    if (crew.visible) for (const g of crew.children) { const u = g.userData, on = u.m.userData.ok ? seen : 0; g.position.set(lerp(u.tx, u.x, near) + 55 - dist, 0, lerp(u.tz, u.z, near)); g.rotation.y = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z); u.m.material.opacity = on; u.s.material.opacity = on * .62; }
+    ground.scale.z = lerp(1, 1.62, smooth(seg(az(p), 110, 165)));
     // Where the front edge of the ground sits on screen (0 top, 1 bottom)
     let gy = -9; for (const x of [XS, XD]) for (const z of [-1.2, 1.2]) { v.set(x, 0, z).project(cam); gy = Math.max(gy, .5 - v.y / 2); } st.groundY = clamp(gy, 0, 1.6); st.front = 1 - smooth(seg(p, X.rear[0], X.rear[0] + .3));
     v.set(-3.1, 3.9, 1.2).project(cam); st.truckL = .5 + v.x / 2; v.set(5.5, 3.9, 1.2).project(cam); st.truckR = .5 + v.x / 2; st.truckT = .5 - v.y / 2;

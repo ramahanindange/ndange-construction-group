@@ -33,9 +33,9 @@ Then open http://localhost:8000
 | Folder | What it holds |
 | --- | --- |
 | `js/` | The scroll story: the crane and truck, the tower, the flat, the menu and the quote form |
-| `media/` | Photographs, renders and the frames of the two filmed walks |
+| `media/` | Photographs, renders and the frames of the flight into the tower |
 | `vendor/` | three.js and Lenis, the two libraries it uses |
-| `fonts/` | Archivo |
+| `fonts/` | Barlow Condensed for headings and buttons, Lato for text |
 | `licences/` | Licence texts |
 
 Sources of the pictures, models and code are in [CREDITS.md](CREDITS.md).

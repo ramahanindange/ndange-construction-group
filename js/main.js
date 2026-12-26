@@ -1,17 +1,15 @@
 import * as T from '../vendor/three.bundle.js';
-import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, track, squarish, compact } from './lib.js';
+import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, squarish, compact } from './lib.js';
 import { createAct1, A1 } from './act1.js';
 import { createTower, A2 } from './tower.js';
 import { createCinema, Sequence } from './cinema.js';
 import { drawings } from './drawings.js';
 
 const root = document.documentElement, base = './', FRAMES = 40, FLAT = 7;
-const FILM = 29.8;                                     // length of the film, in screens of scroll
+const FILM = 29.1;                                     // length of the film, in screens of scroll
 const FIT = [ // [still, starts changing, finished changing, how it changes, week, label, where a narrow screen looks (share of the width)]
-  [1, 24.0, 24.4, 0, 3, 'Setting out, services going in', .52], [2, 24.9, 25.6, 2, 9, 'Walls plastered', .64], [3, 25.95, 26.3, 0, 14, 'Ceiling closed, lights wired', .40],
-  [4, 26.6, 27.3, 3, 22, 'Oak floor down, carved doors hung', .53], [5, 27.6, 27.9, 0, 25, 'Last boards, foreman\u2019s check', .64], [6, 28.15, 28.58, 4, 31, 'Final walk-through', .54]];
-const WALK = [28.62, 29.74], STEPS = 24;               // the foreman walks in with the drawing, one picture per step
-const walkFocus = track([[0, .40], [.13, .17], [.26, .31], [.4, .39], [.6, .45], [1, .49]]);
+  [1, 24.3, 25.1, 2, 9, 'Walls plastered, lights wired', .64], [2, 25.6, 26.4, 3, 22, 'Oak floor going down, doors hung', .60],
+  [3, 26.9, 27.7, 4, 31, 'Painted, cleaned, checked', .50], [4, 28.0, 28.4, 0, 32, 'Lights on, keys handed over', .52]];
 const S = { vw: 1, vh: 1, unit: 1, p: 0, y: 0, time: 0, ready: false, sel: { floor: FLAT, a: 0 }, hover: -1, pointer: { x: 0, y: 0, tx: 0, ty: 0 } };
 const el = { stage: $('#stage'), ground: $('#ground'), track: $('.track'), mq: $('.marquee div'), site: $('#site'), fit: $('#fit'), film: $('#film'), cap: $('.cap-door'), tag: $('#flTag') };
 const small = Math.min(screen.width, screen.height) < 700;
@@ -19,7 +17,7 @@ const small = Math.min(screen.width, screen.height) < 700;
 drawings();
 
 /* ---------- renderer ---------- */
-let renderer, act1, tower, cinema, seq, walk, stills = [], dpr = 1, lenis = null;
+let renderer, act1, tower, cinema, seq, stills = [], dpr = 1, lenis = null;
 const canvas = $('#gl');
 function makeRenderer() {
   renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: /capture/.test(location.hash) });
@@ -44,8 +42,8 @@ async function background() {
   for (const [k, n] of [['Day', 'day'], ['Dusk', 'dusk'], ['Blue', 'blue']]) { const t = await loadTex('media/site/sky_' + n + sfx + '.webp'); if (t) { tower.setSky(k, t); renderer.initTexture(t); S.dirty = true; } }
   for (const [k, n] of Object.entries(L)) { const t = await loadTex('media/site/' + n + sfx + '.webp', { pre: true, mip: true }); if (t) { tower.setLayer(k, t); renderer.initTexture(t); S.dirty = true; } }
   const s = seq.load(() => { S.dirty = true; });
-  for (let i = 0; i < 7; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
-  await s; await walk.load(() => { S.dirty = true; }); kit();
+  for (let i = 0; i <= FIT.length; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
+  await s; kit();
 }
 async function boot() {
   const num = $('#ldNum'), note = $('#ldNote'), t0 = performance.now(); let done = false;
@@ -53,12 +51,11 @@ async function boot() {
   requestAnimationFrame(tick);
   try {
     makeRenderer(); size(); prog.v = .15;
-    await Promise.race([Promise.all([document.fonts.load('900 40px Archivo'), document.fonts.load('400 17px Archivo')]), new Promise(r => setTimeout(r, 2500))]); prog.v = .25;
+    await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('400 17px Lato')]), new Promise(r => setTimeout(r, 2500))]); prog.v = .25;
     act1 = await createAct1(renderer, base, v => { prog.v = .25 + v * .55; note.textContent = v > .8 ? 'Attaching the slings' : 'Loading the crane'; });
     tower = createTower(renderer, act1.parts); cinema = createCinema(renderer);
     seq = new Sequence(renderer, Array.from({ length: FRAMES }, (_, i) => base + 'media/push/' + String(i).padStart(3, '0') + (small ? '_s' : '') + '.webp'), small ? 6 : 9);
-    walk = new Sequence(renderer, Array.from({ length: STEPS }, (_, i) => base + 'media/walk/' + String(i).padStart(2, '0') + (small ? '_s' : '') + '.webp'), small ? 5 : 7, .43); // hardly any blend between steps, or he would show twice
-    seq.wake = walk.wake = () => { S.dirty = true; }; // a picture that finishes decoding late still gets drawn
+    seq.wake = () => { S.dirty = true; }; // a picture that finishes decoding late still gets drawn
     size(); act1.update(0, 0, .016, S.vw, S.vh, null); act1.render(); note.textContent = 'Ready to lift'; prog.v = 1; S.ready = true; S.dirty = true;
     background();
   } catch (e) {
@@ -114,9 +111,8 @@ function film(p, dt) {
     const asp = vw / vh; const foc = asp > 1.5 ? .5 : null;
     if (p < FIT[0][1]) { const f = seg(p, ...A2.push) * (FRAMES - 1), s = seq.at(f), a = seg(p, A2.push[0], A2.push[0] + .16); if (s) cinema.draw(s.a, s.b, s.mix, { alpha: a, asp, focus: .5 }); if (p > A2.push[1] - .05 && stills[0]) cinema.draw(stills[0], null, 0, { alpha: seg(p, A2.push[1] - .05, A2.push[1] + .12), asp, focus: .5 }); }
     else {
-      let k = 0; while (k < FIT.length - 1 && p >= FIT[k + 1][1]) k++; const f = FIT[k], m = seg(p, f[1], f[2]), w = seg(p, ...WALK), s = p > WALK[0] - .02 ? walk.at(w * (STEPS - 1)) : null;
-      const from = k ? FIT[k - 1][6] : .5, look = p < WALK[0] - .3 ? lerp(from, f[6], smooth(seg(p, f[1] - .08, f[2] + .12))) : lerp(f[6], walkFocus(w), smooth(seg(p, WALK[0] - .3, WALK[0] + .05)));
-      const on = seg(p, WALK[0] - .02, WALK[0] + .06); if (!s || on < 1) cinema.draw(stills[f[0] - 1] || stills[0], stills[f[0]], m, { asp, kind: f[3], focus: foc ?? look }); if (s) cinema.draw(s.a, s.b, s.mix, { alpha: on, asp, focus: foc ?? look });
+      let k = 0; while (k < FIT.length - 1 && p >= FIT[k + 1][1]) k++; const f = FIT[k], m = seg(p, f[1], f[2]), look = lerp(k ? FIT[k - 1][6] : .5, f[6], smooth(seg(p, f[1] - .08, f[2] + .12)));
+      cinema.draw(stills[f[0] - 1] || stills[0], stills[f[0]], m, { asp, kind: f[3], focus: foc ?? look, zoom: 1 + .08 * seg(p, FIT[0][1], FILM + .4) }); // a slow step forward through the room
     }
   }
   /* words and panels */
@@ -143,7 +139,7 @@ function film(p, dt) {
     if (picking) { const b = tower.floorBox(S.sel.floor); el.tag.style.opacity = 1; const tx = b.x1 + 58 > S.railX ? Math.max(4, b.x0 - 52) : b.x1 + 12; el.tag.style.transform = `translate3d(${tx.toFixed(1)}px,${(b.y - 14).toFixed(1)}px,0)`; } else el.tag.style.opacity = 0;
   }
   const fo = smooth(seg(p, A2.push[1] - .1, A2.push[1] + .25)) * (1 - smooth(seg(p, FILM - .1, FILM + .35))); el.fit.style.opacity = fo; el.fit.style.visibility = fo > .01 ? 'visible' : 'hidden';
-  if (fo > .01) { let w = 1, n = 'Bare shell'; for (let i = 0; i < FIT.length; i++) { const f = FIT[i], pw = i ? FIT[i - 1][4] : 1; if (p >= f[1]) { w = Math.round(lerp(pw, f[4], seg(p, f[1], f[2]))); n = f[5]; } } if (p > WALK[0] + .5) { w = 32; n = 'Keys handed over'; } if (w !== lastWeek) { lastWeek = w; parts.week.textContent = w; el.fit.style.setProperty('--f', (w / 32).toFixed(3)); } if (n !== lastStage) { lastStage = n; parts.sName.textContent = n; } }
+  if (fo > .01) { let w = 1, n = 'Bare shell'; for (let i = 0; i < FIT.length; i++) { const f = FIT[i], pw = i ? FIT[i - 1][4] : 1; if (p >= f[1]) { w = Math.round(lerp(pw, f[4], seg(p, f[1], f[2]))); n = f[5]; } } if (w !== lastWeek) { lastWeek = w; parts.week.textContent = w; el.fit.style.setProperty('--f', (w / 32).toFixed(3)); } if (n !== lastStage) { lastStage = n; parts.sName.textContent = n; } }
 }
 
 /* ---------- the sections after the film ---------- */
@@ -164,7 +160,7 @@ pinned('#plant', (a, len) => {
   const lead = (x + w * .62) * 100, cx = (x1 + w * (tall ? .40 : .455)) * 100, slant = lerp(0, 5.5, settle), half = lerp(120, tall ? 17 : 8.4, settle);
   const b0 = lerp(-9, cx - half + slant, settle), b1 = lerp(lead + 14, cx + half + slant, settle); const s0 = lerp(0, -slant * 2, settle); st.setProperty('--b0', b0 + '%'); st.setProperty('--b1', b1 + '%'); st.setProperty('--b2', b0 + s0 + '%'); st.setProperty('--b3', b1 + s0 + '%'); st.setProperty('--bt', (S.stack ? S.bt * smoother(seg(a, 1.57, 1.95)) : 0) + '%'); st.setProperty('--st', smooth(seg(a, 1.2, 1.5)));
   if (a > .74 && a < 1.56) { scene.style.clipPath = `polygon(-10% 0, ${b0 + 3}% 0, ${b0 + s0 + 3}% 100%, -10% 100%${settle > .0 ? `, -10% 0, 110% 0, ${b1 - 3}% 0, ${b1 + s0 - 3}% 100%, 110% 100%, 110% 0` : ''})`; } else scene.style.clipPath = a >= 1.56 ? 'none' : 'inset(0 100% 0 0)';
-  drawLoader(lift * 13); st.setProperty('--so', smooth(seg(a, 2.3, 2.6))); line2.style.fontStretch = lerp(62, tall ? 80 : 77, lift).toFixed(1) + '%';
+  drawLoader(lift * 13); st.setProperty('--so', smooth(seg(a, 2.3, 2.6))); line2.style.letterSpacing = (lift * .06).toFixed(3) + 'em';
   rig.style.visibility = a > -.02 ? 'visible' : 'hidden';
 });
 const fleet = $('#fleet'), numbers = $('#numbers');
@@ -210,7 +206,7 @@ addEventListener('resize', () => {
 });
 new ResizeObserver(() => { sections.forEach(s => s.measure()); S.maxY = root.scrollHeight - innerHeight; }).observe(document.body);
 addEventListener('pointermove', e => { S.pointer.tx = e.clientX / S.vw * 2 - 1; S.pointer.ty = e.clientY / S.vh * 2 - 1; if (el.site.classList.contains('on') && e.pointerType !== 'touch') { const j = e.target.closest && e.target.closest('.st-r,.st-l,#nav') ? -1 : tower.floorAt(e.clientX, e.clientY); if (j !== S.hover) { S.hover = j; document.body.style.cursor = j >= 0 ? 'pointer' : ''; if (j >= 0) setFloor(j); } } else if (S.hover >= 0) { S.hover = -1; document.body.style.cursor = ''; } }, { passive: true });
-const enter = () => { if (S.flat) return; setFloor(FLAT); goTo(24.58 * S.unit, 4.8); document.body.style.cursor = ''; };
+const enter = () => { if (S.flat) return; setFloor(FLAT); goTo(23.95 * S.unit, 4.8); document.body.style.cursor = ''; };
 el.stage.addEventListener('click', e => { if (!el.site.classList.contains('on') || e.target.closest('button,a')) return; const j = tower.floorAt(e.clientX, e.clientY); if (j < 0) return; if (matchMedia('(pointer: coarse)').matches && j !== S.sel.floor) setFloor(j); else enter(); });
 $('#enter').addEventListener('click', enter); $('#flUp').addEventListener('click', () => setFloor(Math.min(14, S.sel.floor + 1))); $('#flDown').addEventListener('click', () => setFloor(Math.max(0, S.sel.floor - 1))); setFloor(FLAT);
 const menu = $('#menu'), burger = $('.burger'); const toggleMenu = o => { menu.hidden = !o; burger.setAttribute('aria-expanded', o); burger.setAttribute('aria-label', o ? 'Close the menu' : 'Open the menu'); if (lenis) o ? lenis.stop() : lenis.start(); }; burger.addEventListener('click', () => toggleMenu(menu.hidden));
@@ -231,6 +227,6 @@ $('#qForm').addEventListener('submit', e => { e.preventDefault(); const v = i =>
 $('#qBack').addEventListener('click', () => { q1.hidden = false; q2.hidden = true; }); $('#qCopy').addEventListener('click', async () => { const b = $('#qCopy'); try { await navigator.clipboard.writeText($('#qOut').textContent); b.textContent = 'Copied'; } catch { const r = document.createRange(); r.selectNodeContents($('#qOut')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, press copy'; } setTimeout(() => { b.textContent = 'Copy text'; }, 2200); });
 
 /* ---------- for checking single frames ---------- */
-window.__film = { S, go(p) { S.hold = true; S.p = p; S.y = p * S.unit; if (lenis) lenis.scrollTo(S.y, { immediate: true, force: true }); else window.scrollTo(0, S.y); for (let i = 0; i < 3; i++) { S.dirty = true; film(p, .05); } }, seq: () => seq, walk: () => walk, stills: () => stills, FILM, act: () => act1 };
+window.__film = { S, go(p) { S.hold = true; S.p = p; S.y = p * S.unit; if (lenis) lenis.scrollTo(S.y, { immediate: true, force: true }); else window.scrollTo(0, S.y); for (let i = 0; i < 3; i++) { S.dirty = true; film(p, .05); } }, seq: () => seq, stills: () => stills, FILM, act: () => act1 };
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 size(); requestAnimationFrame(loop); boot();
