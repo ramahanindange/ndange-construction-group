@@ -1,5 +1,5 @@
 // Line drawings and small generated graphics: section details, skyline, blueprint crane, bridge.
-import { $, clamp, lerp, smooth, smoother, seg } from './lib.js';
+import { $, clamp, lerp, smooth, smoother, seg } from './lib.js?v=a89c51a';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);

@@ -6,7 +6,7 @@ A scroll-driven website for a construction company. Scrolling lowers a container
 
 The projects, figures and contact details are sample content. Replace them before using the site for business.
 
-Plain HTML, CSS and JavaScript, with nothing to install or build. GitHub Pages serves the files as they are.
+Plain HTML, CSS and JavaScript, with nothing to install or build. GitHub Pages serves the files as they are. A change shows on the live site within about ten minutes.
 
 ## Put in your own details
 
