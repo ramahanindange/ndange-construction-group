@@ -1,6 +1,6 @@
 // Full-frame pictures: the flight into the tower (image sequence) and the fit-out stills, blended on the GPU.
 import * as T from '../vendor/three.bundle.js';
-import { clamp, lerp } from './lib.js?v=a89c51a';
+import { clamp, lerp } from './lib.js?v=5ee3446';
 const VS = 'varying vec2 s; void main(){ s=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }';
 const FS = `precision highp float; varying vec2 s; uniform sampler2D a,b; uniform float uMix,uAlpha,uKind,uFocus,uZoom,uAsp,uDim; uniform vec2 uHas;
   float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
