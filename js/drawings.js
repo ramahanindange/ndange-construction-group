@@ -1,6 +1,6 @@
 // Section drawings, small generated graphics and the moving parts of the services pictures.
-import { $, clamp, lerp, smooth } from './lib.js?v=02e023d';
-import { STEEL, CIVIL } from './moves.js?v=02e023d';
+import { $, clamp, lerp, smooth } from './lib.js?v=48f1c08';
+import { STEEL, CIVIL } from './moves.js?v=48f1c08';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);
@@ -16,10 +16,11 @@ export function drawings() {
   $('.bars').innerHTML = [900, 1250, 1600, 1900, 2400, 2100, 2900, 3600, 4100, 5200, 6100, 7400].map(v => `<i style="--h:${(v / 7400).toFixed(3)}"></i>`).join('');
   /* saw edge */
   let sw = ''; for (let i = 0; i < 80; i++) sw += `L${i * 15 + 7.5} 0L${i * 15 + 15} 12`; node('path', { d: 'M0 12' + sw + 'V13H0Z' }, $('.saw'));
-  steelSetup(); bridgeSetup();
+  steelSetup(); bridgeSetup(); document.querySelectorAll('.shot .fit').forEach(wait);
 }
 /* two photographs with moving parts: the beam on its hook, the rising deck segment and the lorry on the bridge. All sizes are pixels of the 2600 x 1210 picture. */
 const W = 2600, H = 1210;
+const wait = fit => { const i = fit.querySelector('.pl'), on = () => fit.classList.add('on'); i.complete && i.naturalWidth ? on() : i.addEventListener('load', on, { once: true }); }; // the moving parts stay hidden until their picture is there
 function steelSetup() {
   const g = $('.p2 .beam'), B = STEEL.box; g.style.cssText = `left:${B[0] / W * 100}%;width:${B[2] / W * 100}%`;
   drawings.steel = t => { const k = 1 - Math.pow(1 - clamp(t), 2.2) * (1 + 1.2 * clamp(t)); g.style.setProperty('--by', (-(1 - k) * STEEL.travel / B[3] * 100).toFixed(3) + '%'); };
@@ -28,7 +29,7 @@ function steelSetup() {
 function bridgeSetup() {
   const c = $('.p3 .mv'), g = c.getContext('2d'), I = {}, ox = 448, oy = 492; let last = '', at = [0, 0], asked = false;
   const need = ['cable', 'load', 'lorry'];
-  drawings.fetch = base => { if (asked) return; asked = true; need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=02e023d'; }); };
+  drawings.fetch = base => { if (asked) return; asked = true; need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=48f1c08'; }); };
   function draw(h, u) {
     at = [h, u]; const key = h.toFixed(4) + '|' + u.toFixed(4); if (key === last || !need.every(n => I[n])) return; last = key;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.translate(-ox, -oy);

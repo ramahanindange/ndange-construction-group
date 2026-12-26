@@ -1,6 +1,6 @@
 // Act one, drawn live: crane, container, truck, road and the drive through the container.
 import * as T from '../vendor/three.bundle.js';
-import { clamp, lerp, smooth, smoother, seg, track, linear, easeOut, easeIn, squarish } from './lib.js?v=02e023d';
+import { clamp, lerp, smooth, smoother, seg, track, linear, easeOut, easeIn, squarish } from './lib.js?v=48f1c08';
 
 const DECK = 1.25;          // height of the truck's deck
 const RING = 23.0;          // height of the crane's slewing ring
@@ -35,7 +35,7 @@ export async function createAct1(renderer, base, onProgress) {
   const rim = new T.DirectionalLight('#dfeaff', .55); rim.position.set(-14, 9, 6); scene.add(rim);
 
   // crane, truck and container: act1.json is the glTF binary as base64, one row per line, because not every host serves .glb files
-  const res = await fetch(base + 'media/act1.json?v=02e023d'); if (!res.ok) throw new Error('model ' + res.status);
+  const res = await fetch(base + 'media/act1.json?v=48f1c08'); if (!res.ok) throw new Error('model ' + res.status);
   const reader = res.body.getReader(), got = []; let size = 0;
   for (;;) { const { done, value } = await reader.read(); if (done) break; got.push(value); size += value.length; if (onProgress) onProgress(.5 * Math.min(1, size / 812667)); }
   const rows = JSON.parse(await new Blob(got).text()).map(atob), bytes = new Uint8Array(rows.reduce((n, r) => n + r.length, 0)); let at = 0;
@@ -43,7 +43,7 @@ export async function createAct1(renderer, base, onProgress) {
   const buf = bytes.buffer;
   const gltf = await new Promise((ok, no) => new T.GLTFLoader().parse(buf, '', ok, no));
   const tl = new T.TextureLoader();
-  const tex = n => new Promise(ok => tl.load(base + 'media/tex/' + n + '.webp?v=02e023d', t => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
+  const tex = n => new Promise(ok => tl.load(base + 'media/tex/' + n + '.webp?v=48f1c08', t => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; ok(t); }, undefined, () => ok(null)));
   // Every painted surface is a photograph, projected back onto the shape it was taken of.
   const names = { PhSideR: 'side_r', PhSideL: 'side_l', PhEnd: 'end', PhFront: 'front', PhRear: 'rear', PhInner: 'inner', PhWall: 'inwall', PhWood: 'inwood', PhWheel: 'wheels', PhTread: 'tread', PhMirror: 'mirror' };
   const maps = Object.fromEntries(await Promise.all(Object.entries(names).map(async ([k, n]) => [k, await tex(n)])));
@@ -145,7 +145,7 @@ export async function createAct1(renderer, base, onProgress) {
           float edge=smoothstep(.030,.0,abs(abs(p.z)-2.52)-.05); c=mix(c,vec3(.80,.79,.74)*(.72+.5*a1),uFade*max(edge,0.)*(.28+.62*wear));
           float sh=smoothstep(1.65,.7,abs(p.z))*smoothstep(-3.9,-2.9,p.x)*smoothstep(6.5,5.4,p.x); c*=1.-.62*sh*uFade; }
         float f=smoothstep(28.,150.,d)*smoothstep(.05,.6,uFade); gl_FragColor=vec4(c,1.-f); }` });
-  tl.load(base + 'media/kit/asphalt.webp?v=02e023d', t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; roadMat.uniforms.tA.value = t; });
+  tl.load(base + 'media/kit/asphalt.webp?v=48f1c08', t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; roadMat.uniforms.tA.value = t; });
   const ground = new T.Mesh(new T.BoxGeometry(520, 40, 6), roadMat); ground.position.set(200, -20.001, 0); ground.frustumCulled = false; world.add(ground); ground.renderOrder = -1;
   // Glow that blows out the view when the far doors open
   const glow = new T.Mesh(new T.PlaneGeometry(2.42, 2.4), new T.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); glow.position.set(4.35, DECK + 1.3, 0); glow.scale.set(1.7, 1.7, 1); glow.rotation.y = -Math.PI / 2; world.add(glow);
