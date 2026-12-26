@@ -1,6 +1,6 @@
 // Section drawings, small generated graphics and the moving parts of the services pictures.
-import { $, clamp, lerp, smooth } from './lib.js?v=e7ce083';
-import { STEEL, CIVIL } from './moves.js?v=e7ce083';
+import { $, clamp, lerp, smooth } from './lib.js?v=02e023d';
+import { STEEL, CIVIL } from './moves.js?v=02e023d';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);
@@ -28,7 +28,7 @@ function steelSetup() {
 function bridgeSetup() {
   const c = $('.p3 .mv'), g = c.getContext('2d'), I = {}, ox = 448, oy = 492; let last = '', at = [0, 0], asked = false;
   const need = ['cable', 'load', 'lorry'];
-  drawings.fetch = base => { if (asked) return; asked = true; need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=e7ce083'; }); };
+  drawings.fetch = base => { if (asked) return; asked = true; need.forEach(n => { const i = new Image(); i.decoding = 'async'; i.onload = () => { I[n] = i; last = ''; draw(...at); }; i.src = base + 'media/serv/' + n + '.webp?v=02e023d'; }); };
   function draw(h, u) {
     at = [h, u]; const key = h.toFixed(4) + '|' + u.toFixed(4); if (key === last || !need.every(n => I[n])) return; last = key;
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.translate(-ox, -oy);
