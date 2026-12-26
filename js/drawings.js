@@ -1,5 +1,5 @@
 // Line drawings and small generated graphics: section details, skyline, blueprint crane, bridge.
-import { $, clamp, lerp, smooth, smoother, seg } from './lib.js?v=7dcaa9d';
+import { $, clamp, lerp, smooth, smoother, seg } from './lib.js?v=0ed4373';
 const NS = 'http://www.w3.org/2000/svg';
 const node = (t, a, p) => { const n = document.createElementNS(NS, t); for (const k in a) n.setAttribute(k, a[k]); p && p.append(n); return n; };
 const path = (d, p, c) => node('path', { d, pathLength: 1, ...(c ? { class: c } : {}) }, p);
@@ -27,8 +27,8 @@ function steelSetup() {
   const L = []; const add = (d, c, p = g) => { const e = path(d, p, c); L.push(e); return e; };
   add(lat(150, 150, 150, 900, 44, 17, true)); add(lat(190, 118, 860, 118, 32, 24, false)); add('M20 122H150M20 146H150M150 118H194V150H150Z'); node('rect', { x: 18, y: 108, width: 44, height: 62, class: 's' }, g); add('M156 118L172 34L188 118M160 96H184M164 74H180M168 54H176'); add('M172 36L40 118M172 36L470 118M172 36L740 118', 'w');
   add('M330 900V560M334 900V560M330 560H806M330 572H806M802 900V560M806 900V560M330 730H806M330 742H806M566 900V572M570 900V572', 'w'); L.forEach(e => { e.style.strokeDasharray = 1; });
-  const b = node('g', {}, h); node('path', { d: 'M430 0H706V12H430ZM430 44H706V56H430ZM430 12V44M706 12V44M476 12V44M660 12V44' }, b); node('path', { d: 'M568 -86L450 0M568 -86L686 0', class: 'w' }, b); node('path', { d: 'M560 -104H576V-86H560Z' }, b); node('path', { d: 'M430 84H706M430 76V92M706 76V92', class: 'w' }, b); text(532, 112, '9,000 mm', b); const rope = node('path', { d: 'M568 150V200', class: 'w' }, h);
-  ST = { L, b, rope }; drawings.steel = t => { const k = smooth(clamp(t * 1.25)); ST.L.forEach((e, i) => { e.style.strokeDashoffset = 1 - clamp(k * 1.7 - i * .1); }); const y = lerp(268, 502, smoother(clamp((t - .45) / .5))); ST.b.setAttribute('transform', `translate(0 ${y})`); ST.rope.setAttribute('d', `M568 150V${y - 104}`); $('.bp .hang').style.opacity = clamp((t - .3) * 6); };
+  const b = node('g', {}, h); node('path', { d: 'M430 0H706V12H430ZM430 44H706V56H430ZM430 12V44M706 12V44M476 12V44M660 12V44' }, b); node('path', { d: 'M568 -86L450 0M568 -86L686 0', class: 'w' }, b); node('path', { d: 'M560 -104H576V-86H560Z' }, b); const dim = node('g', {}, b); node('path', { d: 'M430 84H706M430 76V92M706 76V92', class: 'w' }, dim); text(532, 112, '9,000 mm', dim); const rope = node('path', { d: 'M568 150V200', class: 'w' }, h);
+  ST = { L, b, rope, dim }; drawings.steel = t => { const k = smooth(clamp(t * 1.25)); ST.L.forEach((e, i) => { e.style.strokeDashoffset = 1 - clamp(k * 1.7 - i * .1); }); const y = lerp(268, 502, smoother(clamp((t - .45) / .5))); ST.b.setAttribute('transform', `translate(0 ${y})`); ST.rope.setAttribute('d', `M568 150V${y - 104}`); $('.bp .hang').style.opacity = clamp((t - .3) * 6); ST.dim.style.opacity = 1 - clamp((t - .72) / .12); }; // the measure is read off before the beam lands
 }
 /* bridge: piers rise, deck segments slide in, the lorry crosses */
 const LOR = $('.lorry');

@@ -1,9 +1,9 @@
 import * as T from '../vendor/three.bundle.js';
-import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, squarish, compact } from './lib.js?v=7dcaa9d';
-import { createAct1, A1 } from './act1.js?v=7dcaa9d';
-import { createTower, A2 } from './tower.js?v=7dcaa9d';
-import { createCinema, Sequence } from './cinema.js?v=7dcaa9d';
-import { drawings } from './drawings.js?v=7dcaa9d';
+import { $, $$, clamp, lerp, seg, smooth, smoother, damp, easeOut, reduced, squarish, compact } from './lib.js?v=0ed4373';
+import { createAct1, A1 } from './act1.js?v=0ed4373';
+import { createTower, A2 } from './tower.js?v=0ed4373';
+import { createCinema, Sequence } from './cinema.js?v=0ed4373';
+import { drawings } from './drawings.js?v=0ed4373';
 
 const root = document.documentElement, base = './', FRAMES = 40, FLAT = 7;
 const FILM = 29.1;                                     // length of the film, in screens of scroll
@@ -28,7 +28,7 @@ function size() {
   el.film.style.height = Math.round(FILM * S.unit + S.vh) + 'px'; $('#plant').style.marginTop = -S.vh + 'px';
   dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt((small ? 2.1e6 : 4.2e6) / (S.vw * S.vh))) * S.q;
   if (renderer) { renderer.setPixelRatio(dpr); renderer.setSize(S.vw, S.vh, false); }
-  S.stack = squarish.matches; S.rigW = $('.rig').offsetWidth; S.railX = small || S.stack ? S.vw : $('.st-r').offsetLeft; const lead = $('.scene .lead'); S.bt = (lead.offsetTop + lead.offsetHeight + 18) / S.vh * 100; S.trackW = el.track.scrollWidth; const t0 = el.track.getBoundingClientRect().left, off = n => n.getBoundingClientRect().left - t0; S.off = { bars: off(parts.bars), way: off($('.way')), counts: $$('[data-count]', el.track).map(n => ({ n, to: +n.dataset.count, x: off(n), t: -1 })) }; S.dirty = true; sections.forEach(s => s.measure()); S.maxY = document.documentElement.scrollHeight - innerHeight;
+  S.stack = squarish.matches; S.rigW = $('.rig').offsetWidth; S.railX = small || S.stack ? S.vw : $('.st-r').offsetLeft; const lead = $('.scene .lead'); S.bt = (lead.offsetTop + lead.offsetHeight + 18) / S.vh * 100; S.trackW = el.track.scrollWidth; const t0 = el.track.getBoundingClientRect().left, off = n => n.getBoundingClientRect().left - t0; S.off = { bars: off(parts.bars), way: off($('.way')), counts: $$('[data-count]', el.track).map(n => ({ n, to: +n.dataset.count, x: off(n), t: -1 })) }; S.dirty = true; root.style.setProperty('--fh', $('footer').offsetHeight + 'px'); sections.forEach(s => s.measure()); S.maxY = document.documentElement.scrollHeight - innerHeight;
 }
 S.q = 1;
 
@@ -39,10 +39,10 @@ const loadTex = (url, o = {}) => new Promise(ok => texLoader.load(base + url, t 
 async function background() {
   const sfx = small ? '_s' : '';
   const L = { t0d: 't0_day', t0k: 't0_dusk', t1d: 't1_day', t1k: 't1_dusk', t2k: 't2_dusk', t3b: 't3_blue' };
-  for (const [k, n] of [['Day', 'day'], ['Dusk', 'dusk'], ['Blue', 'blue']]) { const t = await loadTex('media/site/sky_' + n + sfx + '.webp?v=7dcaa9d'); if (t) { tower.setSky(k, t); renderer.initTexture(t); S.dirty = true; } }
-  for (const [k, n] of Object.entries(L)) { const t = await loadTex('media/site/' + n + sfx + '.webp?v=7dcaa9d', { pre: true, mip: true }); if (t) { tower.setLayer(k, t); renderer.initTexture(t); S.dirty = true; } }
+  for (const [k, n] of [['Day', 'day'], ['Dusk', 'dusk'], ['Blue', 'blue']]) { const t = await loadTex('media/site/sky_' + n + sfx + '.webp?v=0ed4373'); if (t) { tower.setSky(k, t); renderer.initTexture(t); S.dirty = true; } }
+  for (const [k, n] of Object.entries(L)) { const t = await loadTex('media/site/' + n + sfx + '.webp?v=0ed4373', { pre: true, mip: true }); if (t) { tower.setLayer(k, t); renderer.initTexture(t); S.dirty = true; } }
   const s = seq.load(() => { S.dirty = true; });
-  for (let i = 0; i <= FIT.length; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp?v=7dcaa9d'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
+  for (let i = 0; i <= FIT.length; i++) { stills[i] = await loadTex('media/fit/f' + i + sfx + '.webp?v=0ed4373'); if (stills[i]) renderer.initTexture(stills[i]); S.dirty = true; }
   await s; kit();
 }
 async function boot() {
@@ -54,7 +54,7 @@ async function boot() {
     await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('400 17px Lato')]), new Promise(r => setTimeout(r, 2500))]); prog.v = .25;
     act1 = await createAct1(renderer, base, v => { prog.v = .25 + v * .55; note.textContent = v > .8 ? 'Attaching the slings' : 'Loading the crane'; });
     tower = createTower(renderer, act1.parts); cinema = createCinema(renderer);
-    seq = new Sequence(renderer, Array.from({ length: FRAMES }, (_, i) => base + 'media/push/' + String(i).padStart(3, '0') + (small ? '_s' : '') + '.webp?v=7dcaa9d'), small ? 6 : 9);
+    seq = new Sequence(renderer, Array.from({ length: FRAMES }, (_, i) => base + 'media/push/' + String(i).padStart(3, '0') + (small ? '_s' : '') + '.webp?v=0ed4373'), small ? 6 : 9);
     seq.wake = () => { S.dirty = true; }; // a picture that finishes decoding late still gets drawn
     size(); act1.update(0, 0, .016, S.vw, S.vh, null); act1.render(); note.textContent = 'Ready to lift'; prog.v = 1; S.ready = true; S.dirty = true;
     background();
@@ -146,7 +146,7 @@ function film(p, dt) {
 const sections = [];
 const pinned = (id, fn) => { const e = $(id); sections.push({ e, top: 0, h: 0, measure() { const r = e.getBoundingClientRect(); this.top = r.top + scrollY; this.h = r.height; }, run(y, dt) { const a = (y - this.top) / S.vh, len = this.h / S.vh - 1; if (a > -1.2 && a < len + 1.2) fn(a, len, dt); } }); };
 const loaderShots = [], ldc = $('#ldc').getContext('2d'); let ldLast = -1;
-async function kit() { for (let i = 0; i < 14; i++) { const im = new Image(); im.decoding = 'async'; im.src = base + 'media/kit/ld/' + String(i).padStart(2, '0') + '.webp?v=7dcaa9d'; im.onload = () => { loaderShots[i] = im; ldLast = -1; }; } }
+async function kit() { for (let i = 0; i < 14; i++) { const im = new Image(); im.decoding = 'async'; im.src = base + 'media/kit/ld/' + String(i).padStart(2, '0') + '.webp?v=0ed4373'; im.onload = () => { loaderShots[i] = im; ldLast = -1; }; } }
 const LD = { wf: [.59104, .71894], wr: [.27786, .71894] };
 function drawLoader(f) { const k = clamp(Math.round(f), 0, 13); let i = k; while (i >= 0 && !loaderShots[i]) i--; if (i < 0) return; if (i === ldLast) return; ldLast = i; ldc.clearRect(0, 0, 1600, 860); ldc.drawImage(loaderShots[i], 0, 0, 1600, 860); }
 const rig = $('.rig'), wh = $$('.whl'), plantPin = $('#plant .pin'), scene = $('.scene'), line2 = $('.scene .disp span + span');
@@ -172,7 +172,8 @@ pinned('#services', (a, len) => {
   row.style.transform = `translate3d(${(-x * S.vw).toFixed(1)}px,0,0)`; const st = servicesE.style; st.setProperty('--im', (-11 + 11 * clamp(1 - a * .6)).toFixed(2) + '%'); st.setProperty('--ix', (-10 * clamp(3 - x)).toFixed(2) + '%');
   drawings.steel && drawings.steel(clamp((x - .28) / .72 + clamp(x - 1) * .8)); drawings.bridge && drawings.bridge(clamp((x - 1.15) / .85), clamp((a / len * 1.09 * 3 - 1.86) / .86), S);
 });
-pinned('#contact', (a, len, dt) => { const k = easeOut(seg(a, -.75, .0)); contactE.style.setProperty('--hk', ((k - 1) * 78).toFixed(2) + 'vh'); const v = (S.vel || 0); S.hs = damp(S.hs || 0, clamp(v * .9, -4, 4), 3, dt); S.sw = reduced ? 0 : Math.max(damp(S.sw || 0, 0, .55, dt), Math.min(1, Math.abs(v) * .8)); contactE.style.setProperty('--hr', (S.hs + Math.sin(S.time * 1.7) * 1.5 * S.sw).toFixed(2) + 'deg'); }); // the load swings when it arrives, then hangs still
+const steady = reduced || matchMedia('(pointer: coarse)').matches;
+pinned('#contact', a => { contactE.style.setProperty('--hk', steady || squarish.matches ? '0px' : (Math.min(0, a) * S.vh).toFixed(1) + 'px'); }); // the hook keeps its place on the screen until the page has arrived under it
 
 /* ---------- navigation tone ---------- */
 let tone = '';
@@ -180,6 +181,7 @@ function setTone() {
   const y = S.y + 40, f = S.p; let t = 'light'; const g = id => { const s = sections.find(q => q.e.id === id); return s ? s.top : 1e9; };
   if (y >= g('contact')) t = 'orange'; else if (y >= g('services')) t = S.panel > .55 && S.panel < 1.55 || S.panel > 2.55 ? 'dark' : S.panel <= .55 ? 'orange' : 'light'; else if (y >= g('numbers')) t = 'dark'; else if (y >= g('plant') + S.vh * (compact.matches ? .98 : 1.22)) t = 'light'; else if (y >= g('plant') + S.vh * .25) t = 'orange'; else if (S.flat ? S.y > S.vh * .96 : f > A1.enter[0] + .22) t = 'dark';
   if (t !== tone) { tone = t; root.dataset.tone = t; }
+  const end = !squarish.matches && y >= g('contact') - S.vh * .35; if (end !== S.end) { S.end = end; root.classList.toggle('end', end); } // the sign on the hook takes over from the button in the bar
   const h = S.flat ? S.y < S.vh * .6 : f < .62, g2 = S.flat ? !h : f > 1.7; if (h !== S.hero) { S.hero = h; root.classList.toggle('hero', h); } if (g2 !== S.past) { S.past = g2; root.classList.toggle('past', g2); }
 }
 
@@ -187,7 +189,7 @@ function setTone() {
 let last = performance.now(), slow = 0, fast = 0;
 function loop(now) {
   requestAnimationFrame(loop); const raw = (now - last) / 1000; last = now; const dt = Math.min(.05, raw); S.time += dt; if (lenis) lenis.raf(now);
-  const y = window.scrollY; S.vel = damp(S.vel || 0, (y - S.y) / Math.max(1, S.vh) / Math.max(dt, .001), 8, dt); S.y = y; const target = clamp(y / S.unit, 0, FILM + .6);
+  const y = window.scrollY; S.y = y; const target = clamp(y / S.unit, 0, FILM + .6);
   S.p = Math.abs(target - S.p) > 3 || reduced ? target : damp(S.p, target, lenis ? 22 : 11, dt); if (Math.abs(target - S.p) < .0004) S.p = target;
   if (S.ready && !S.hold && y < FILM * S.unit + S.vh * 1.1) film(S.p, dt);
   for (const s of sections) s.run(y, dt); setTone();
